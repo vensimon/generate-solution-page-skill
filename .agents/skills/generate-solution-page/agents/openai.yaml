@@ -1,0 +1,4 @@
+interface:
+  display_name: "Generate Solution Page"
+  short_description: "Analyze a brief and create a checked solution-page plan"
+  default_prompt: "Use $generate-solution-page to analyze this business brief, create and validate page-plan.json, then stop at the solution-page generator handoff."

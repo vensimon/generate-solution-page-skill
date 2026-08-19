@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "1.0",
+  "metadata": {
+    "title": "Replace with approved title",
+    "slug": "replace-with-approved-slug",
+    "language": "en",
+    "createdAt": "1970-01-01T00:00:00.000Z",
+    "updatedAt": "1970-01-01T00:00:00.000Z",
+    "sourceDocument": {}
+  },
+  "shell": {
+    "header": true,
+    "anchorNav": true,
+    "anchorNavMode": "auto",
+    "footer": true
+  },
+  "sections": [],
+  "unmatchedContent": [],
+  "newComponentRequests": []
+}
