@@ -1,64 +1,102 @@
-# 解决方案专题页规划 Skill
+# 专题页智能生成 Skill
 
-将业务需求文档转化为可追溯、可校验的专题页规划文件（`page-plan.json`）。它面向已经具备组件库与专题页生成器的项目：先理解业务资料，再从已登记的组件中匹配合适的页面结构，最后交由业务人员在生成器中确认、编辑和导出。
+把一份业务资料变成**可确认、可追溯的专题页规划**。它是“专题页智能生成系统”中的智能规划能力：阅读英文业务 brief，依据正式组件库推荐页面结构，明确缺失内容和无法承载的信息，并输出可导入生成器的 `page-plan.json`。
 
-## 它解决什么问题
+它不把“看起来像页面”当成完成。页面方案必须保留内容来源和匹配理由；缺图片、CTA 链接或必要信息时要显性提示；现有组件无法可靠承载的内容会保留为未匹配项，交由团队确认处理。
 
-业务文档通常是 Word、Markdown、TXT 或直接粘贴的内容，结构和素材完整度并不一致。这个 Skill 会把文档中的标题、段落、列表、表格、链接和素材线索规范化，并按组件库规则组织成页面计划，避免：
+## 这个 Skill 是做什么的
 
-- 凭空补写产品型号、参数、链接、联系人或业务承诺；
-- 为了凑版式而合并原本独立的业务板块；
-- 没有合适组件时强行套用，或偷偷丢失来源内容；
-- 把组件库演示图片误带入正式生成页面。
+一张专题页通常来自产品资料、解决方案 brief、活动内容或选型指南，但原始资料并不会直接告诉你应该使用产品卡、优势模块、FAQ 还是资源中心。这个 Skill 会：
+
+- 读取 Markdown、TXT、DOCX 或对话中提供的英文业务资料；
+- 识别页面标题、卖点、分板块正文、产品/资源链接、CTA 和素材线索；
+- 在正式组件库中匹配最适合承载内容的模块，并说明“为什么这样匹配”；
+- 标示可直接使用、尚缺素材或信息、以及暂时没有合适组件的内容；
+- 生成经静态校验的 `page-plan.json` 和规划摘要，供人工确认后导入专题页生成器。
+
+它不会自动把中文资料翻译成英文页面文案，也不会编造产品型号、参数、链接、联系人或业务承诺。
 
 ## 适用场景
 
-- 需要将产品、解决方案或平台介绍文档整理为英文专题页；
-- 希望在已有专题页组件库中自动匹配 Banner、Overview、Benefits、Products、Resources、Contact、FAQs 等组件；
-- 需要保留“文档内容为什么匹配这个组件”的依据，方便业务和设计共同确认；
-- 遇到组件库暂不支持的内容，需要明确标记并移交组件负责人处理。
+适合把复杂业务资料组织成结构完整、三端可用专题页的任务，例如：
+
+- 解决方案页；
+- 产品专题页；
+- 选型指南；
+- 活动落地页；
+- 产品或平台能力介绍页。
+
+当前系统可组合 Banner、内容概述、流程、核心优势、产品、能力网格、案例、客户证言、联系/留资、FAQ 和资源中心等 11 类正式组件。Skill 只从这些已登记组件及其布局规则中推荐方案；不为一次内容强行新建组件。
 
 ## 工作方式
 
-1. 读取 Markdown、TXT、DOCX 或当前对话中直接提供的业务文档。
-2. 使用统一解析器生成规范化内容；页面输出为英文，中文来源文本不会被自动翻译或填回页面文案。
-3. 读取项目中的完整组件注册表，按 `exact`、`adapted`、`unmatched` 的顺序完成匹配。
-4. 写入并静态校验 `page-plan.json`，保存来源信息、匹配理由、置信度、缺失字段和警告。
-5. 在主流程结束时交由 `solution-page-generator.html` 导入计划，由人工确认版式、内容与素材后再生成页面。
+完整系统将一次专题页建设分成“规划、确认、编辑、校验、导出”几个可协作的阶段。Skill 的默认职责是第 2 步的智能规划，并以第 1 步准备的资料为输入：
 
-## 主要输出
+1. **准备资料**：提供结构清晰的英文 brief；页面目标、受众、标题、核心卖点、正文、链接、CTA 和图片素材越完整，规划越可直接确认。
+2. **生成规划**：Skill 规范化来源资料，读取组件注册表，并按 `exact`、`adapted`、`unmatched` 的顺序匹配每个独立业务板块。
+3. **输出可确认初稿**：生成 `page-plan.json` 与规划摘要，保留匹配理由、置信度、缺失字段、警告和未匹配内容。
+4. **导入并确认**：业务、运营、设计或前端同事在专题页生成器中调整板块顺序、组件/布局、文案、素材、CTA、资源链接和留资模块。
+5. **三端校验与导出**：确认后的页面可在生成器中预览 PC、Pad、移动端效果；处理校验问题后，导出可直接打开的网页包、实际引用素材和三端截图。
 
-| 文件 | 作用 |
+默认情况下，Skill 在第 3 步交接给生成器，不会擅自生成或发布网页。只有用户明确要求继续时，才会进入页面规格生成、校验和导出流程。
+
+## 你会得到什么
+
+| 产出 | 用途 |
 | --- | --- |
-| `normalized-content.json` | 统一格式的来源内容与元数据 |
+| `normalized-content.json` | 统一后的来源内容和元数据 |
 | `page-plan.json` | 可导入专题页生成器的组件匹配与页面规划 |
-| 规划摘要 | 按原始顺序展示组件选择、匹配类型、缺失内容及未匹配项 |
+| 规划摘要 | 每个业务板块的建议组件、匹配理由、缺失信息和未匹配项 |
+| `page-spec.json`、校验报告、网页包与截图 | 仅在确认后继续生成时提供 |
 
-只有在用户明确要求跳过人工确认并继续生成时，Skill 才会进一步输出 `page-spec.json`、校验报告和可运行页面文件。
+因此，交付的不只是一个页面结果，还包括“内容从哪里来、为什么这样组织、哪些事项尚待补充”的可追溯记录。团队可以据此复用已验证结构，也能把反复出现的未匹配内容沉淀为组件库扩展依据。
 
 ## 使用前提
 
-在要处理的项目目录中应能找到：
+该 Skill 面向已接入专题页智能生成系统的项目。目标项目根目录需要包含：
 
-- `data/component-registry.json`
-- `solution-page-renderer.js`
+- `data/component-registry.json`：正式组件与匹配规则；
+- `solution-page-renderer.js`：专题页运行时实现。
 
-这两个文件用于定位项目根目录并提供正式组件规则。Skill 不会在规划阶段新增组件，也不会手工修改已生成的 HTML。
+若当前工作区找不到这两个文件，Skill 会停止并提示切换到专题页生成器项目，而不是猜测组件规则。
 
-## 安装到 Codex 项目
+## 安装
 
-仓库采用开放的 Agent Skills 目录结构。安装 GitHub CLI 后，可在目标项目中执行：
+该仓库采用开放的 Agent Skills 包结构，可安装到 Codex、Kiro CLI 及其他支持 Agent Skills 的编码工具。使用 GitHub CLI 安装时，仓库中的 Skill 位于隐藏的 `.agents` 目录，因此需要添加 `--allow-hidden-dirs`。
+
+### Codex
+
+在目标项目目录中执行：
 
 ```bash
-gh skill install vensimon/generate-solution-page-skill --agent codex --allow-hidden-dirs
+gh skill install vensimon/generate-solution-page-skill generate-solution-page \
+  --agent codex --allow-hidden-dirs
 ```
 
-也可以直接克隆仓库，并将 `.agents/skills/generate-solution-page` 放入需要使用的项目中。
+### Kiro CLI
 
-## 包含内容
+在目标项目目录中执行：
 
-- `SKILL.md`：核心工作流、内容约束和交接规则；
-- `references/`：组件匹配、页面规范与操作流程说明；
-- `scripts/`：文档标准化、页面计划与页面规格的静态校验工具；
-- `assets/page-editor-template/`：页面规格结构模板；
+```bash
+gh skill install vensimon/generate-solution-page-skill generate-solution-page \
+  --agent kiro-cli --allow-hidden-dirs
+```
+
+### 其他兼容 Agent Skills 的工具
+
+使用该工具对应的 `--agent` 参数，或指定其 Skill 目录：
+
+```bash
+gh skill install vensimon/generate-solution-page-skill generate-solution-page \
+  --dir TARGET_SKILL_DIR --allow-hidden-dirs
+```
+
+也可以直接克隆仓库，再将 `generate-solution-page` 目录放到目标工具识别的 Skill 目录中。Codex 使用 `.agents/skills/generate-solution-page`；Kiro 使用 `.kiro/skills/generate-solution-page`。
+
+## 仓库内容
+
+- `SKILL.md`：规划流程、约束和生成器交接规则；
+- `references/`：工作流、组件匹配和页面规格参考；
+- `scripts/`：文档规范化及页面计划/规格静态校验脚本；
+- `assets/page-editor-template/`：页面规格模板；
 - `agents/openai.yaml`：Agent Skills 元数据。
