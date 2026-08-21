@@ -12,6 +12,13 @@
     "header": true,
     "anchorNav": true,
     "anchorNavMode": "auto",
+    "anchorNavCta": {
+      "enabled": false,
+      "label": "Contact Us",
+      "destination": "url",
+      "targetInstanceId": "",
+      "href": ""
+    },
     "footer": true
   },
   "sections": [],

@@ -53,7 +53,20 @@ Use those files for exact validation. This reference explains the semantic contr
 }
 ```
 
-`componentRegistryVersion` must equal the exact `registryVersion` read from `data/component-registry.json` during the current task. The generator rejects a declared version that differs from its loaded registry. `source` copies the complete normalized source metadata and adds `primaryHeading` from the first normalized heading block so importing a plan does not require re-uploading the business document.
+`componentRegistryVersion` must equal the exact `registryVersion` read from `data/component-registry.json` during the current task. The generator rejects a declared version that differs from its loaded registry. `source` copies the complete normalized source metadata (including non-visible `analysisText`) and adds `primaryHeading` from the first normalized heading block so importing a plan does not require re-uploading the business document. `analysisText` may contain Chinese for AI reasoning only; visible page data remains English-only.
+
+When `source.planningDirectives[]` is non-empty, `page-plan.json` must additionally include a top-level `directiveResolutions[]` entry for each source directive:
+
+```json
+{
+  "directiveId": "directive-001",
+  "status": "applied",
+  "targetPaths": ["shell.anchorNavCta"],
+  "reason": "The table instruction requests a page-level navigation action, and its paired reference URL is used as the CTA destination."
+}
+```
+
+`planningDirectives` are non-visible instruction metadata captured from table rows and can retain their source language. `applied` requires every paired reliable URL to appear in a declared page configuration; use `needs-confirmation` when the final mapping is unsafe to infer, or `not-applicable` only with a concrete rationale. This ledger keeps cross-column instructions visible to the planner and blocks silent omissions.
 
 `originalContent` must be source text, not a summary. `dataDraft` may contain component-ready copy but must not include unverified facts. When the normalized source declares peer section headings, one plan item's `sourceBlockIds` must remain inside one such source section: include its heading and descendants only, never two named sections in one proposed component. This is a blocking pre-import rule for every planning host; `adapted` does not relax it.
 
@@ -70,7 +83,13 @@ Use those files for exact validation. This reference explains the semantic contr
     "updatedAt": "ISO-8601 timestamp",
     "sourceDocument": {}
   },
-  "shell": { "header": true, "anchorNav": true, "anchorNavMode": "auto", "footer": true },
+  "shell": {
+    "header": true,
+    "anchorNav": true,
+    "anchorNavMode": "auto",
+    "anchorNavCta": { "enabled": false, "label": "Contact Us", "destination": "url", "targetInstanceId": "", "href": "" },
+    "footer": true
+  },
   "sections": [
     {
       "instanceId": "banner-01",
@@ -113,7 +132,7 @@ Use those files for exact validation. This reference explains the semantic contr
 
 Section padding is normally not editable page data. Every rendered section except Banner inherits `globalRules.sectionPadding`: PC and Pad normally use `40px` top/bottom and at least `24px` left/right; mobile normally uses `36px` top/bottom and `16px` left/right. Banner uses its component-specific safe area. Overview `stacked` without an image sets only the ending-divider bottom space to `0px`. Customer Story is the registered page-data exception: its `data.paddingTop.pc`, `data.paddingBottom.pc`, `data.paddingTop.pad`, and `data.paddingBottom.pad` default to `"40"` and allow only `"40"` / `"0"`; `data.paddingTop.mobile` and `data.paddingBottom.mobile` default to `"0"` and allow only `"0"` / `"36"`. Preserve all six values independently.
 
-`anchor` is planned before approval and copied into the page spec. Banner uses `enabled: false`; normal content components use `role: "link"`; Contact uses `role: "cta"` and appears only when that section exists and resolves a non-empty label and valid in-page target. Every enabled label is an AI semantic summary of at most two words, never a direct copy of a long section heading. The editor adds one “Anchor Navigation” entry to the left page directory immediately after Banner; selecting it reveals right-property-panel controls to edit and save labels or delete/restore individual nodes in page order. Deletion sets `{ "enabled": false, "role": "none" }`. The solution-page preview renders only the formal navigation and never these editor controls. If Contact or a valid CTA is absent, the runtime must not render or reserve space for the CTA. On mobile overflow, the More control occupies only its 44px button width and has no fade mask, blank gap, or extra spacer before it; it sits directly beside the CTA when present or at the navigation's right edge when absent. The runtime shell also enforces the registered zero-gap sticky seam: the header stack is exactly 100px on PC and 80px on Pad/mobile, the 1px header divider remains inside the main-row height, and the hidden header bottom plus sticky navigation top both resolve to viewport 0px.
+`anchor` is planned before approval and copied into the page spec. Banner uses `enabled: false`; normal content components use `role: "link"`; Contact retains `role: "cta"` for backward compatibility, while the actual right-side CTA is page-level `shell.anchorNavCta`. Every enabled ordinary anchor label is an AI semantic summary of at most two words, never a direct copy of a long section heading. `shell.anchorNavCta` contains `{ "enabled", "label", "destination", "targetInstanceId", "href" }`: use `destination: "page-anchor"` with the `targetInstanceId` of any actual rendered section (AI defaults to Contact when present), or `destination: "url"` with a reliable http(s) URL or relative page path for another page. These targets are mutually exclusive: page-anchor requires an empty `href`, while url requires an empty `targetInstanceId`. CTA text is independently editable at 1–60 characters and its rendered width follows the text. The editor adds one “Anchor Navigation” entry to the left page directory immediately after Banner; selecting it reveals link-label controls plus CTA enable, label, and one target control at a time. Deletion sets `{ "enabled": false, "role": "none" }`. The solution-page preview renders only the formal navigation and never these editor controls. If the CTA is disabled, incomplete, or its selected page target is absent, the runtime must not render or reserve space for it. On mobile overflow, the More control occupies only its 44px button width and has no fade mask, blank gap, or extra spacer before it; it sits directly beside the CTA when present or at the navigation's right edge when absent. The runtime shell also enforces the registered zero-gap sticky seam: the header stack is exactly 100px on PC and 80px on Pad/mobile, the 1px header divider remains inside the main-row height, and the hidden header bottom plus sticky navigation top both resolve to viewport 0px.
 
 For components listed in `globalRules.sectionHeadingDescription`, `data.description` is optional. Preserve source-provided text when present; otherwise omit it or use an empty string without adding it to `missingFields`. The renderer must use the registered default 12px `heading`-to-`description` gap only when non-empty text exists, apply any registered device exception such as Banner M at 24px, and reserve no subtitle space when it does not.
 
